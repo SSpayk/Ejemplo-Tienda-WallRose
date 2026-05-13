@@ -49,6 +49,11 @@ public class Producto {
 		return precio;
 	}
 	
+	public void setPrecio(double precio) {
+		this.precio = precio;
+	}
+	
+	
 	public void restarExistencias(double cantidad) throws Exception {
 		if(!hayExistencias(cantidad))
 			throw new Exception("No hay existencias disponibles.");
