@@ -1,18 +1,22 @@
 package logica;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.ArrayList;
 
 public class OrdenCompra {
 	private static int consecutivo = 1;
 	private int numero;
 	private LocalDateTime fecha;
 	private String estado;
+	private List<LineaOrden> lineasOrden;
 	
 	public OrdenCompra(String estado) {
 		this.numero = consecutivo;
 		consecutivo++;
 		this.fecha = LocalDateTime.now();
 		this.estado = estado;
+		this.lineasOrden = new ArrayList<>();
 	}
 
 	public String getEstado() {
@@ -31,8 +35,50 @@ public class OrdenCompra {
 		return fecha;
 	}
 	
+	public List<LineaOrden> getLineasOrden(){
+		return lineasOrden;
+	}
+	
 	public String toString() {
 		return "Orden:( numero: " + numero + ", fecha: " + fecha + ", estado: " + estado + " )";
 	}
+	
+	public void agregarLinea(LineaOrden linea) {
+		lineasOrden.add(linea);
+	}
+	
+	public void borrarLinea(int numeroLinea) throws Exception {
+		lineasOrden.remove(numeroLinea - 1);
+	}
+	
+	public void actualizarLinea(int numeroLinea, LineaOrden linea) throws Exception {
+		lineasOrden.set(numeroLinea - 1, linea);
+	}
+	
+	public double obtenerCosto() {
+		double total = 0;
+		for(LineaOrden l: lineasOrden) {
+			total += l.obtenerCosto();
+		}
+		return total;
+	}
+	
+	public double obtenerImpuesto() {
+		return obtenerCosto() * 0.13;
+	}
+	
+	public double obtenerTotal() {
+		return obtenerCosto() + obtenerImpuesto();
+	}
+	
+	public void ordenPendiente() {
+		this.estado = "PENDIENTE";
+	}
+	
+	public void ordenTerminada() {
+		this.estado = "TERMINADA";
+	}
+	
+	
 	
 }

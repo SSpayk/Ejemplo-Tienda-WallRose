@@ -52,7 +52,7 @@ public class Cliente {
 		double total = 0;
 		for(OrdenCompra o: ordenes.values()) {
 			if(o.getEstado().equalsIgnoreCase("PENDIENTE")) {
-				total = o.obtenerTotal();
+				total += o.obtenerTotal();
 			}
 		}
 		return total;
