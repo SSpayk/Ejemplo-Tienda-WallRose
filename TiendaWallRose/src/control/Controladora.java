@@ -12,16 +12,22 @@ import logica.LineaOrden;
 
 
 public class Controladora {
-	
+	private static Controladora instance = null;
 	private Map<String, Cliente> clientes;
 	private Map<Integer, Producto> productos;
 	private Map<Integer, OrdenCompra> ordenesCompra;
 	
 	
-	public Controladora() {
+	private Controladora() {
 		clientes = new TreeMap<String, Cliente>();
 		productos = new TreeMap<Integer, Producto>();
 		ordenesCompra = new TreeMap<Integer, OrdenCompra>();
+	}
+	
+	public static Controladora getInstance() {
+		if (instance == null)
+			instance = new Controladora();
+		return instance;
 	}
 	
 	public Map<String,Cliente> obtenerClientes(){
