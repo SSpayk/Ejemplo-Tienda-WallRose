@@ -48,10 +48,14 @@ public class OrdenCompra {
 	}
 	
 	public void borrarLinea(int numeroLinea) throws Exception {
+		if(numeroLinea < 1 || numeroLinea > lineasOrden.size())
+			throw new Exception("La linea no existe.");
 		lineasOrden.remove(numeroLinea - 1);
 	}
 	
 	public void actualizarLinea(int numeroLinea, LineaOrden linea) throws Exception {
+		if(numeroLinea < 1 || numeroLinea > lineasOrden.size())
+			throw new Exception("La linea no existe.");
 		lineasOrden.set(numeroLinea - 1, linea);
 	}
 	
