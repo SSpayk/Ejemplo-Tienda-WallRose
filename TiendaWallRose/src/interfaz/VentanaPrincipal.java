@@ -1,6 +1,7 @@
 package interfaz;
 
 import java.awt.EventQueue;
+import java.awt.GridLayout;
 
 import javax.swing.JFrame;
 import java.awt.BorderLayout;
@@ -8,10 +9,13 @@ import javax.swing.JTabbedPane;
 import javax.swing.JPanel;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+
 import java.awt.event.ActionListener;
 import java.util.List;
 import java.awt.event.ActionEvent;
 import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.JScrollPane;
 import javax.swing.table.DefaultTableModel;
@@ -26,9 +30,11 @@ import java.awt.event.ComponentEvent;
 public class VentanaPrincipal {
 
 	private JFrame frame;
-	private JLabel labelMensaje;
 	private JTable tablaClientes;
 	private JScrollPane scrollPane;
+	private JButton botonBorrar;
+	private JButton botonAgregar;
+	private JButton botonEditar;
 
 	/**
 	 * Launch the application.
@@ -45,6 +51,127 @@ public class VentanaPrincipal {
 			}
 		});
 	}
+	
+	private void verCliente() {
+	    int fila = tablaClientes.getSelectedRow();
+	    if (fila == -1) {
+	        JOptionPane.showMessageDialog(frame, "Debe seleccionar un cliente.", "Error", JOptionPane.ERROR_MESSAGE);
+	        return;
+	    }
+	    DefaultTableModel model = (DefaultTableModel) tablaClientes.getModel();
+	    String id     = (String) model.getValueAt(fila, 0);
+	    String nombre = (String) model.getValueAt(fila, 1);
+	    String email  = (String) model.getValueAt(fila, 2);
+
+	    DialogoDetalleCliente dialogo = new DialogoDetalleCliente(frame, id, nombre, email);
+	    dialogo.setVisible(true);
+	}
+	
+	private void agregarCliente() {
+	    JTextField campoId = new JTextField();
+	    JTextField campoNombre = new JTextField();
+	    JTextField campoEmail = new JTextField();
+
+	    JPanel panel = new JPanel(new GridLayout(3, 2, 5, 10));
+	    panel.add(new JLabel("ID:"));
+	    panel.add(campoId);
+	    panel.add(new JLabel("Nombre:"));
+	    panel.add(campoNombre);
+	    panel.add(new JLabel("Email:"));
+	    panel.add(campoEmail);
+
+	    int respuesta = JOptionPane.showConfirmDialog(frame, panel, "Agregar Cliente", JOptionPane.OK_CANCEL_OPTION);
+	    if (respuesta == JOptionPane.OK_OPTION) {
+	        String id = campoId.getText().trim();
+	        String nombre = campoNombre.getText().trim();
+	        String email = campoEmail.getText().trim();
+
+	        if (id.isEmpty() || nombre.isEmpty() || email.isEmpty()) {
+	            JOptionPane.showMessageDialog(frame, "Todos los campos son obligatorios.", "Error", JOptionPane.ERROR_MESSAGE);
+	            return;
+	        }
+
+	        try {
+	            Controladora control = Controladora.getInstance();
+	            control.crearCliente(id, nombre, email);
+	            cargarClientes();
+	        } catch (Exception e) {
+	            JOptionPane.showMessageDialog(frame, "Error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+	        }
+	    }
+	}
+	
+	private void editarCliente() {
+	    int fila = tablaClientes.getSelectedRow();
+	    if (fila == -1) {
+	        JOptionPane.showMessageDialog(frame, "Debe seleccionar un cliente.", "Error", JOptionPane.ERROR_MESSAGE);
+	        return;
+	    }
+
+	    DefaultTableModel model = (DefaultTableModel) tablaClientes.getModel();
+	    String id = (String) model.getValueAt(fila, 0);
+
+	    JTextField campoNombre = new JTextField((String) model.getValueAt(fila, 1));
+	    JTextField campoEmail = new JTextField((String) model.getValueAt(fila, 2));
+
+	    JPanel panel = new JPanel(new GridLayout(3, 2, 5, 10));
+	    panel.add(new JLabel("ID:"));
+	    panel.add(new JLabel(id)); // el ID solo se muestra, no se edita
+	    panel.add(new JLabel("Nombre:"));
+	    panel.add(campoNombre);
+	    panel.add(new JLabel("Email:"));
+	    panel.add(campoEmail);
+
+	    int respuesta = JOptionPane.showConfirmDialog(frame, panel, "Editar Cliente", JOptionPane.OK_CANCEL_OPTION);
+	    if (respuesta == JOptionPane.OK_OPTION) {
+	        String nombre = campoNombre.getText().trim();
+	        String email = campoEmail.getText().trim();
+
+	        if (nombre.isEmpty() || email.isEmpty()) {
+	            JOptionPane.showMessageDialog(frame, "Todos los campos son obligatorios.", "Error", JOptionPane.ERROR_MESSAGE);
+	            return;
+	        }
+
+	        try {
+	            Controladora control = Controladora.getInstance();
+	            control.actualizarCliente(id, nombre, email);
+	            cargarClientes();
+	        } catch (Exception e) {
+	            JOptionPane.showMessageDialog(frame, "Error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+	        }
+	    }
+	}
+	
+	private void borrarCliente() {
+		int numeroFila = tablaClientes.getSelectedRow();
+		if (numeroFila == -1) {
+			JOptionPane.showMessageDialog(
+					frame, "Debe seleccionar un cliente.", "Error", JOptionPane.ERROR_MESSAGE);
+		} else {
+			DefaultTableModel model = (DefaultTableModel)tablaClientes.getModel();
+			String idCliente = (String)model.getValueAt(numeroFila, 0);
+			String nombreCliente = (String)model.getValueAt(numeroFila, 1);
+			int respuesta = JOptionPane.showConfirmDialog(frame, 
+					"Se eliminará la información del cliente " + nombreCliente + " (id="+ idCliente +") y todas sus órdenes asociadas.",
+					"Confirmar", 
+					JOptionPane.YES_NO_OPTION);
+			if (respuesta == JOptionPane.YES_OPTION) {
+				Controladora control = Controladora.getInstance();
+				try {
+					control.borrarCliente(idCliente);
+					cargarClientes();
+				}
+				catch (Exception e) {
+					JOptionPane.showMessageDialog(
+							frame, 
+							"Error al borrar cliente: " + e.toString(), 
+							"Error", 
+							JOptionPane.ERROR_MESSAGE);
+				}
+			}
+		}
+	}
+	
 	private void cargarClientes() {
 		Controladora control = Controladora.getInstance();
 		DefaultTableModel model = (DefaultTableModel) tablaClientes.getModel();
@@ -88,19 +215,6 @@ public class VentanaPrincipal {
 		tabbedPane.addTab("Clientes", null, panelClientes, null);
 		panelClientes.setLayout(null);
 		
-		JButton botonActualizar = new JButton("Actualizar");
-		botonActualizar.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				actualizarMensaje();
-			}
-		});
-		botonActualizar.setBounds(71, 19, 107, 39);
-		panelClientes.add(botonActualizar);
-		
-		labelMensaje = new JLabel("Hola");
-		labelMensaje.setBounds(25, 28, 70, 20);
-		panelClientes.add(labelMensaje);
-		
 		scrollPane = new JScrollPane();
 		scrollPane.setBounds(10, 81, 461, 261);
 		panelClientes.add(scrollPane);
@@ -129,18 +243,38 @@ public class VentanaPrincipal {
 		scrollPane.setViewportView(tablaClientes);
 		
 		JButton botonVer = new JButton("Ver");
+		botonVer.addActionListener(new ActionListener() {
+		    public void actionPerformed(ActionEvent e) {
+		        verCliente();
+		    }
+		});
 		botonVer.setBounds(511, 81, 85, 29);
 		panelClientes.add(botonVer);
 		
-		JButton botonAgregar = new JButton("Agregar");
+		botonAgregar = new JButton("Agregar");
+		botonAgregar.addActionListener(new ActionListener() {
+		    public void actionPerformed(ActionEvent e) {
+		        agregarCliente();
+		    }
+		});
 		botonAgregar.setBounds(511, 139, 85, 29);
 		panelClientes.add(botonAgregar);
 		
-		JButton botonEditar = new JButton("Editar");
+		botonEditar = new JButton("Editar");
+		botonEditar.addActionListener(new ActionListener() {
+		    public void actionPerformed(ActionEvent e) {
+		        editarCliente();
+		    }
+		});
 		botonEditar.setBounds(511, 198, 85, 29);
 		panelClientes.add(botonEditar);
 		
-		JButton botonBorrar = new JButton("Borrar");
+		botonBorrar = new JButton("Borrar");
+		botonBorrar.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				borrarCliente();
+			}
+		});
 		botonBorrar.setBounds(511, 258, 85, 29);
 		panelClientes.add(botonBorrar);
 		
@@ -159,9 +293,5 @@ public class VentanaPrincipal {
 		JButton btnNewButton_2 = new JButton("New button");
 		btnNewButton_2.setBounds(163, 86, 84, 20);
 		panelProductos.add(btnNewButton_2);
-	}
-	
-	private void actualizarMensaje() {
-		labelMensaje.setText("Adiós");
 	}
 }
