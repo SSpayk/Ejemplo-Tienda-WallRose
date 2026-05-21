@@ -22,6 +22,13 @@ public class Controladora {
 		clientes = new TreeMap<String, Cliente>();
 		productos = new TreeMap<Integer, Producto>();
 		ordenesCompra = new TreeMap<Integer, OrdenCompra>();
+		try {
+			this.crearCliente("1-1111-1111", "Genesis Ponce", "dcopnsim0123@gmail.com");
+			
+		}
+		catch (Exception e) {
+			System.out.println(e.toString());
+		}
 	}
 	
 	public static Controladora getInstance() {
@@ -32,6 +39,14 @@ public class Controladora {
 	
 	public Map<String,Cliente> obtenerClientes(){
 		return clientes;
+	}
+	
+	public List<Cliente> obtenerListadoClientes(){
+		List<Cliente> listadoClientes = new ArrayList<Cliente>();
+		for (Map.Entry<String, Cliente> e : clientes.entrySet()) {
+			listadoClientes.add(e.getValue());
+		}
+		return listadoClientes;
 	}
 	
 	public Cliente obtenerCliente(String id) throws Exception {
