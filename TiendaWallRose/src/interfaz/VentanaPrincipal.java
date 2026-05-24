@@ -23,6 +23,7 @@ import javax.swing.table.DefaultTableModel;
 import control.Controladora;
 import logica.Cliente;
 import logica.Producto;
+import logica.OrdenCompra;
 
 import java.awt.Color;
 import java.awt.event.ComponentAdapter;
@@ -41,6 +42,12 @@ public class VentanaPrincipal {
 	private JButton btnAgregarP;
 	private JButton btnEditarP;
 	private JButton btnBorrarP;
+	private JTable tablaOrdenesCompra;
+	private JScrollPane scrollPane3;
+	private JButton btnNuevaO;
+	private JButton btnDetalleO;
+	private JButton btnBorrarO;
+	private JLabel labelTotalPendienteO;
 
 	/**
 	 * Launch the application.
@@ -122,7 +129,7 @@ public class VentanaPrincipal {
 
 	    JPanel panel = new JPanel(new GridLayout(3, 2, 5, 10));
 	    panel.add(new JLabel("ID:"));
-	    panel.add(new JLabel(id)); // el ID solo se muestra, no se edita
+	    panel.add(new JLabel(id)); // el ID solo se muestra
 	    panel.add(new JLabel("Nombre:"));
 	    panel.add(campoNombre);
 	    panel.add(new JLabel("Email:"));
@@ -234,7 +241,7 @@ public class VentanaPrincipal {
 
 	    JPanel panel = new JPanel(new GridLayout(5, 2, 5, 10));
 	    panel.add(new JLabel("Código:"));
-	    panel.add(new JLabel(String.valueOf(codigo))); // solo se muestra, no se edita
+	    panel.add(new JLabel(String.valueOf(codigo))); // solo se muestra
 	    panel.add(new JLabel("Nombre:"));
 	    panel.add(campoNombre);
 	    panel.add(new JLabel("Existencias:"));
@@ -295,6 +302,84 @@ public class VentanaPrincipal {
 	    }
 	}
 	
+	private void nuevaOrden() {
+	    // tabla para seleccionar cliente
+	    DefaultTableModel modelClientes = new DefaultTableModel(
+	        new Object[][] {}, new String[] { "ID", "Nombre" }
+	    );
+	    JTable tablaSeleccion = new JTable(modelClientes);
+	    tablaSeleccion.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+	    Controladora control = Controladora.getInstance();
+	    for (Cliente c : control.obtenerListadoClientes()) {
+	        modelClientes.addRow(new Object[] { c.getId(), c.getNombre() });
+	    }
+
+	    JScrollPane scroll = new JScrollPane(tablaSeleccion);
+	    scroll.setPreferredSize(new java.awt.Dimension(300, 150));
+
+	    int respuesta = JOptionPane.showConfirmDialog(frame, scroll, "Seleccionar Cliente", JOptionPane.OK_CANCEL_OPTION);
+	    if (respuesta == JOptionPane.OK_OPTION) {
+	        int fila = tablaSeleccion.getSelectedRow();
+	        if (fila == -1) {
+	            JOptionPane.showMessageDialog(frame, "Debe seleccionar un cliente.", "Error", JOptionPane.ERROR_MESSAGE);
+	            return;
+	        }
+	        String idCliente = (String) modelClientes.getValueAt(fila, 0);
+	        try {
+	            control.crearOrden(idCliente);
+	            cargarOrdenesCompra();
+	            actualizarTotalPendiente();
+	        } catch (Exception e) {
+	            JOptionPane.showMessageDialog(frame, "Error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+	        }
+	    }
+	}
+
+	private void borrarOrden() {
+	    int fila = tablaOrdenesCompra.getSelectedRow();
+	    if (fila == -1) {
+	        JOptionPane.showMessageDialog(frame, "Debe seleccionar una orden.", "Error", JOptionPane.ERROR_MESSAGE);
+	        return;
+	    }
+	    DefaultTableModel model = (DefaultTableModel) tablaOrdenesCompra.getModel();
+	    int numero = (Integer) model.getValueAt(fila, 0);
+
+	    int respuesta = JOptionPane.showConfirmDialog(frame,
+	            "Se eliminará la orden número " + numero + ".",
+	            "Confirmar", JOptionPane.YES_NO_OPTION);
+	    if (respuesta == JOptionPane.YES_OPTION) {
+	        try {
+	            Controladora control = Controladora.getInstance();
+	            control.borrarOrden(numero);
+	            cargarOrdenesCompra();
+	            actualizarTotalPendiente();
+	        } catch (Exception e) {
+	            JOptionPane.showMessageDialog(frame, "Error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+	        }
+	    }
+	}
+
+	private void verDetalleOrden() {
+	    int fila = tablaOrdenesCompra.getSelectedRow();
+	    if (fila == -1) {
+	        JOptionPane.showMessageDialog(frame, "Debe seleccionar una orden.", "Error", JOptionPane.ERROR_MESSAGE);
+	        return;
+	    }
+	    DefaultTableModel model = (DefaultTableModel) tablaOrdenesCompra.getModel();
+	    int numero = (Integer) model.getValueAt(fila, 0);
+
+	    DialogoDetalleOrdenCompra dialogo = new DialogoDetalleOrdenCompra(frame, numero);
+	    dialogo.setVisible(true);
+	    cargarOrdenesCompra();
+	    actualizarTotalPendiente();
+	}
+
+	private void actualizarTotalPendiente() {
+	    Controladora control = Controladora.getInstance();
+	    labelTotalPendienteO.setText("Total pendiente: " + control.obtenerTotalPendiente());
+	}
+	
 	private void cargarClientes() {
 		Controladora control = Controladora.getInstance();
 		DefaultTableModel model = (DefaultTableModel) tablaClientes.getModel();
@@ -314,6 +399,18 @@ public class VentanaPrincipal {
 		for (Producto producto : listaProductos) {
 			Object[] fila = new Object[] {producto.getCodigo(), producto.getNombre(), 
 					producto.getExistencia(), producto.getUnidad(), producto.getPrecio()};
+			model.addRow(fila);
+		}
+	}
+	
+	private void cargarOrdenesCompra() {
+		Controladora control = Controladora.getInstance();
+		DefaultTableModel model = (DefaultTableModel) tablaOrdenesCompra.getModel();
+		model.setRowCount(0);
+		List<OrdenCompra> listaOrdenesCompra = control.obtenerListadoOrdenesCompra();
+		for (OrdenCompra ordenCompra : listaOrdenesCompra) {
+			Object[] fila = new Object[] {ordenCompra.getNumero(), ordenCompra.getFecha(),
+					ordenCompra.getEstado()};
 			model.addRow(fila);
 		}
 	}
@@ -414,14 +511,72 @@ public class VentanaPrincipal {
 		panelClientes.add(btnBorrar);
 		
 		JPanel panelOrdenes = new JPanel();
+		panelOrdenes.addComponentListener(new ComponentAdapter() {
+			@Override
+			public void componentShown(ComponentEvent e) {
+				cargarOrdenesCompra();
+			}
+		});
 		tabbedPane.addTab("Ordenes", null, panelOrdenes, null);
 		panelOrdenes.setLayout(null);
 		
-		JButton btnNewButton_1 = new JButton("New button");
-		btnNewButton_1.setBounds(256, 170, 84, 20);
-		panelOrdenes.add(btnNewButton_1);
+		btnNuevaO = new JButton("Nueva");
+		btnNuevaO.addActionListener(new ActionListener() {
+		    public void actionPerformed(ActionEvent e) {
+		        nuevaOrden();
+		    }
+		});
+		btnNuevaO.setBounds(527, 78, 85, 29);
+		panelOrdenes.add(btnNuevaO);
+		
+		btnBorrarO = new JButton("Borrar");
+		btnBorrarO.addActionListener(new ActionListener() {
+		    public void actionPerformed(ActionEvent e) {
+		        borrarOrden();
+		    }
+		});
+		btnBorrarO.setBounds(527, 234, 85, 29);
+		panelOrdenes.add(btnBorrarO);
+		
+		btnDetalleO = new JButton("Detalle");
+		btnDetalleO.addActionListener(new ActionListener() {
+		    public void actionPerformed(ActionEvent e) {
+		        verDetalleOrden();
+		    }
+		});
+		btnDetalleO.setBounds(527, 154, 85, 29);
+		panelOrdenes.add(btnDetalleO);
+		
+		scrollPane3 = new JScrollPane();
+		scrollPane3.setBounds(42, 46, 443, 227);
+		panelOrdenes.add(scrollPane3);
+		
+		tablaOrdenesCompra = new JTable();
+		tablaOrdenesCompra.setModel(new DefaultTableModel(
+			new Object[][] {
+			},
+			new String[] {
+				"N\u00FAmero", "Fecha", "Estado"
+			}
+		) {
+			Class[] columnTypes = new Class[] {
+				Integer.class, Object.class, String.class
+			};
+			public Class getColumnClass(int columnIndex) {
+				return columnTypes[columnIndex];
+			}
+		});
+		tablaOrdenesCompra.getColumnModel().getColumn(0).setPreferredWidth(158);
+		tablaOrdenesCompra.getColumnModel().getColumn(1).setPreferredWidth(233);
+		tablaOrdenesCompra.getColumnModel().getColumn(2).setPreferredWidth(257);
+		scrollPane3.setViewportView(tablaOrdenesCompra); 
+		
+		labelTotalPendienteO = new JLabel("Total pendiente: 0.0");
+		labelTotalPendienteO.setBounds(42, 285, 250, 20);
+		panelOrdenes.add(labelTotalPendienteO);
 		
 		JPanel panelProductos = new JPanel();
+		panelProductos.setBackground(new Color(255, 255, 255));
 		panelProductos.addComponentListener(new ComponentAdapter() {
 		    @Override
 		    public void componentShown(ComponentEvent e) {

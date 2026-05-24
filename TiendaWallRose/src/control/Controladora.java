@@ -23,12 +23,25 @@ public class Controladora {
 		productos = new TreeMap<Integer, Producto>();
 		ordenesCompra = new TreeMap<Integer, OrdenCompra>();
 		try {
-			this.crearCliente("1-1111-1111", "Genesis Ponce", "dcopnsim0123@gmail.com");
-			
-		}
-		catch (Exception e) {
-			System.out.println(e.toString());
-		}
+		this.crearCliente("1-1111-1111", "Samantha Carter", "samantha@sg1.com");
+		this.crearCliente("2-2222-2222", "Daniel Jackson", "daniel@sg1.com");
+		this.crearCliente("3-3333-3333", "Jack O'Neill", "jack@sg1.com");
+		this.crearProducto("Arroz", 20.0, "kg", 900.0);
+		this.crearProducto("Frijoles", 10.0, "kg", 1000.0);
+		this.crearProducto("Harina", 12.5, "kg", 1080.0);
+		this.crearOrden("1-1111-1111");
+		this.agregarLinea(1, 1, 1.0);
+		this.agregarLinea(1, 2, 1.0);
+		this.agregarLinea(1, 3, 1.0);
+		this.crearOrden("1-1111-1111");
+		this.agregarLinea(2, 1, 2.0);
+		this.agregarLinea(2, 2, 2.0);
+		this.agregarLinea(2, 3, 2.0);
+		this.ponerOrdenPendiente(2);
+	}
+	catch (Exception e) {
+		System.out.println(e.toString());
+	}
 	}
 	
 	public static Controladora getInstance() {
@@ -55,6 +68,14 @@ public class Controladora {
 			listadoProductos.add(e.getValue());
 		}
 		return listadoProductos;
+	}
+	
+	public List<OrdenCompra> obtenerListadoOrdenesCompra(){
+		List<OrdenCompra> listadoOrdenesCompra = new ArrayList<OrdenCompra>();
+		for (Map.Entry<Integer, OrdenCompra> e : ordenesCompra.entrySet()) {
+			listadoOrdenesCompra.add(e.getValue());
+		}
+		return listadoOrdenesCompra;
 	}
 	
 	public Cliente obtenerCliente(String id) throws Exception {
