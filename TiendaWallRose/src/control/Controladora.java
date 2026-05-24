@@ -49,6 +49,14 @@ public class Controladora {
 		return listadoClientes;
 	}
 	
+	public List<Producto> obtenerListadoProductos(){
+		List<Producto> listadoProductos = new ArrayList<Producto>();
+		for (Map.Entry<Integer, Producto> e : productos.entrySet()) {
+			listadoProductos.add(e.getValue());
+		}
+		return listadoProductos;
+	}
+	
 	public Cliente obtenerCliente(String id) throws Exception {
 		if (!clientes.containsKey(id))
 			throw new Exception("El cliente no existe.");
