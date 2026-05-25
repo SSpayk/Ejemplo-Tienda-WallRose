@@ -32,12 +32,10 @@ public class DialogoDetalleOrdenCompra extends JDialog {
 		setResizable(false);
 		setLayout(null);
 
-		// info orden
 		JLabel lblNumero = new JLabel("Número orden: " + numeroOrden);
 		lblNumero.setBounds(15, 15, 200, 20);
 		add(lblNumero);
 
-		// busco el cliente
 		String infoCliente = "";
 		Controladora control = Controladora.getInstance();
 		for (Cliente c : control.obtenerListadoClientes()) {
@@ -65,7 +63,6 @@ public class DialogoDetalleOrdenCompra extends JDialog {
 		labelEstado.setBounds(415, 40, 120, 20);
 		add(labelEstado);
 
-		// tabla de lineas
 		JLabel lblLineas = new JLabel("Líneas de la orden:");
 		lblLineas.setBounds(15, 70, 200, 20);
 		add(lblLineas);
@@ -81,7 +78,6 @@ public class DialogoDetalleOrdenCompra extends JDialog {
 		scroll.setBounds(15, 95, 390, 170);
 		add(scroll);
 
-		// botones de lineas
 		btnAgregarL = new JButton("Agregar");
 		btnAgregarL.setBounds(420, 95, 110, 29);
 		add(btnAgregarL);
@@ -94,7 +90,6 @@ public class DialogoDetalleOrdenCompra extends JDialog {
 		btnBorrarL.setBounds(420, 175, 110, 29);
 		add(btnBorrarL);
 
-		// totales
 		labelCosto = new JLabel("Costo: ");
 		labelCosto.setBounds(15, 280, 180, 20);
 		add(labelCosto);
@@ -107,7 +102,6 @@ public class DialogoDetalleOrdenCompra extends JDialog {
 		labelTotal.setBounds(15, 330, 180, 20);
 		add(labelTotal);
 
-		// botones estado
 		btnPendiente = new JButton("Pendiente");
 		btnPendiente.setBounds(280, 330, 110, 29);
 		add(btnPendiente);
@@ -133,7 +127,7 @@ public class DialogoDetalleOrdenCompra extends JDialog {
 
 			labelEstado.setText(orden.getEstado());
 
-			// terminada desactivo los botones de lineas
+			// desactivo los botones de lineas
 			boolean terminada = orden.getEstado().equalsIgnoreCase("TERMINADA");
 			btnAgregarL.setEnabled(!terminada);
 			btnEditarL.setEnabled(!terminada);

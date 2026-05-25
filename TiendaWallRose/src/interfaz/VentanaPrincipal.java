@@ -103,6 +103,11 @@ public class VentanaPrincipal {
 	            JOptionPane.showMessageDialog(frame, "Todos los campos son obligatorios.", "Error", JOptionPane.ERROR_MESSAGE);
 	            return;
 	        }
+	        
+	        if (!Cliente.esEmailValido(email)) {
+	            JOptionPane.showMessageDialog(frame, "El email no es válido.", "Error", JOptionPane.ERROR_MESSAGE);
+	            return;
+	        }
 
 	        try {
 	            Controladora control = Controladora.getInstance();
@@ -123,6 +128,17 @@ public class VentanaPrincipal {
 
 	    DefaultTableModel model = (DefaultTableModel) tablaClientes.getModel();
 	    String id = (String) model.getValueAt(fila, 0);
+	    
+	    try {
+	        Controladora control = Controladora.getInstance();
+	        if (!control.obtenerOrdenesCliente(id).isEmpty()) {
+	            JOptionPane.showMessageDialog(frame, "No se puede editar un cliente que tiene órdenes.", "Error", JOptionPane.ERROR_MESSAGE);
+	            return;
+	        }
+	    } catch (Exception e) {
+	        JOptionPane.showMessageDialog(frame, "Error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+	        return;
+	    }
 
 	    JTextField campoNombre = new JTextField((String) model.getValueAt(fila, 1));
 	    JTextField campoEmail = new JTextField((String) model.getValueAt(fila, 2));
@@ -142,6 +158,11 @@ public class VentanaPrincipal {
 
 	        if (nombre.isEmpty() || email.isEmpty()) {
 	            JOptionPane.showMessageDialog(frame, "Todos los campos son obligatorios.", "Error", JOptionPane.ERROR_MESSAGE);
+	            return;
+	        }
+	        
+	        if (!Cliente.esEmailValido(email)) {
+	            JOptionPane.showMessageDialog(frame, "El email no es válido.", "Error", JOptionPane.ERROR_MESSAGE);
 	            return;
 	        }
 
@@ -372,6 +393,7 @@ public class VentanaPrincipal {
 	    DialogoDetalleOrdenCompra dialogo = new DialogoDetalleOrdenCompra(frame, numero);
 	    dialogo.setVisible(true);
 	    cargarOrdenesCompra();
+	    cargarProductos();
 	    actualizarTotalPendiente();
 	}
 
@@ -414,6 +436,30 @@ public class VentanaPrincipal {
 			model.addRow(fila);
 		}
 	}
+	
+	private void cargarDatos() {
+		try {
+		Controladora.cargarDatos();
+		cargarClientes();
+		cargarProductos();
+		cargarOrdenesCompra();
+		actualizarTotalPendiente();
+		}
+		catch (Exception e) {
+			JOptionPane.showMessageDialog(frame, "Error al cargar datos: " + e.toString(), 
+					"Error", JOptionPane.ERROR_MESSAGE);
+		}
+		}
+	
+	private void guardarDatos() {
+		try {
+			Controladora.guardarDatos();
+		}
+		catch (Exception e) {
+			JOptionPane.showMessageDialog(frame, "Error al cargar datos: " + e.toString(), 
+					"Error", JOptionPane.ERROR_MESSAGE);
+		}
+	}
 
 	/**
 	 * Create the application.
@@ -448,7 +494,7 @@ public class VentanaPrincipal {
 		panelClientes.setLayout(null);
 		
 		scrollPane = new JScrollPane();
-		scrollPane.setBounds(10, 81, 461, 261);
+		scrollPane.setBounds(10, 30, 484, 309);
 		panelClientes.add(scrollPane);
 		
 		tablaClientes = new JTable();
@@ -480,7 +526,7 @@ public class VentanaPrincipal {
 		        verCliente();
 		    }
 		});
-		btnVer.setBounds(511, 81, 85, 29);
+		btnVer.setBounds(511, 29, 85, 29);
 		panelClientes.add(btnVer);
 		
 		btnAgregar = new JButton("Agregar");
@@ -489,7 +535,7 @@ public class VentanaPrincipal {
 		        agregarCliente();
 		    }
 		});
-		btnAgregar.setBounds(511, 139, 85, 29);
+		btnAgregar.setBounds(511, 79, 85, 29);
 		panelClientes.add(btnAgregar);
 		
 		btnEditar = new JButton("Editar");
@@ -498,7 +544,7 @@ public class VentanaPrincipal {
 		        editarCliente();
 		    }
 		});
-		btnEditar.setBounds(511, 198, 85, 29);
+		btnEditar.setBounds(511, 130, 85, 29);
 		panelClientes.add(btnEditar);
 		
 		btnBorrar = new JButton("Borrar");
@@ -507,14 +553,33 @@ public class VentanaPrincipal {
 				borrarCliente();
 			}
 		});
-		btnBorrar.setBounds(511, 258, 85, 29);
+		btnBorrar.setBounds(511, 177, 85, 29);
 		panelClientes.add(btnBorrar);
+		
+		JButton btnGuardar = new JButton("Guardar Datos");
+		btnGuardar.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				guardarDatos();
+			}
+		});
+		btnGuardar.setBounds(512, 310, 113, 29);
+		panelClientes.add(btnGuardar);
+		
+		JButton btnCargar = new JButton("Cargar Datos");
+		btnCargar.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				cargarDatos();
+			}
+		});
+		btnCargar.setBounds(511, 349, 114, 29);
+		panelClientes.add(btnCargar);
 		
 		JPanel panelOrdenes = new JPanel();
 		panelOrdenes.addComponentListener(new ComponentAdapter() {
 			@Override
 			public void componentShown(ComponentEvent e) {
 				cargarOrdenesCompra();
+				actualizarTotalPendiente();
 			}
 		});
 		tabbedPane.addTab("Ordenes", null, panelOrdenes, null);

@@ -1,7 +1,9 @@
 package logica;
 
-public class LineaOrden {
-	private double cantidad;
+import java.io.Serializable;
+
+public class LineaOrden implements Serializable {
+	private Double cantidad;
 	private Producto producto;
 	
 	public LineaOrden(double cantidad) {

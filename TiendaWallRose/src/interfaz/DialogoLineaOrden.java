@@ -13,7 +13,7 @@ public class DialogoLineaOrden extends JDialog {
 	private JTable tablaProductos;
 	private JTextField campoCantidad;
 	private int numeroOrden;
-	private int numeroLinea; // -1 si es agregar, >0 si es editar
+	private int numeroLinea; 
 
 	public DialogoLineaOrden(JFrame parent, int numeroOrden, int numeroLinea) {
 		super(parent, numeroLinea == -1 ? "Agregar Línea" : "Editar Línea", true);

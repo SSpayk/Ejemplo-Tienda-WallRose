@@ -1,12 +1,13 @@
 package logica;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
 
-public class OrdenCompra {
+public class OrdenCompra implements Serializable {
 	private static int consecutivo = 1;
-	private int numero;
+	private Integer numero;
 	private LocalDateTime fecha;
 	private String estado;
 	private List<LineaOrden> lineasOrden;

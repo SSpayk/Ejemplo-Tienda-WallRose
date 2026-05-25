@@ -1,14 +1,16 @@
 package logica;
 
-public class Producto {
+import java.io.Serializable;
+
+public class Producto implements Serializable {
 	public static int consecutivo = 1;
-	private int codigo;
+	private Integer codigo;
 	private String nombre;
-	private double existencia;
+	private Double existencia;
 	private String unidad;
-	private double precio;
+	private Double precio;
 	
-	public Producto(String nombre, double existencia, String unidad, double precio) {
+	public Producto(String nombre, Double existencia, String unidad, Double precio) {
 		this.codigo = consecutivo;
 		consecutivo++;
 		this.nombre = nombre;

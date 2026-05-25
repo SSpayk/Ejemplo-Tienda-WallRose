@@ -85,7 +85,7 @@ public class DialogoDetalleCliente extends JDialog {
 		try {
 			Controladora control = Controladora.getInstance();
 
-			// calculo el total pendiente desde el cliente directamente
+			// calculo el total pendiente desde el cliente
 			Cliente cliente = control.obtenerCliente(idCliente);
 			labelTotal.setText(cliente.obtenerTotalPendiente().toString());
 

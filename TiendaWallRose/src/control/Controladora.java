@@ -1,5 +1,11 @@
 package control;
 
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -11,7 +17,7 @@ import logica.Producto;
 import logica.LineaOrden;
 
 
-public class Controladora {
+public class Controladora implements Serializable {
 	private static Controladora instance = null;
 	private Map<String, Cliente> clientes;
 	private Map<Integer, Producto> productos;
@@ -22,26 +28,6 @@ public class Controladora {
 		clientes = new TreeMap<String, Cliente>();
 		productos = new TreeMap<Integer, Producto>();
 		ordenesCompra = new TreeMap<Integer, OrdenCompra>();
-		try {
-		this.crearCliente("1-1111-1111", "Samantha Carter", "samantha@sg1.com");
-		this.crearCliente("2-2222-2222", "Daniel Jackson", "daniel@sg1.com");
-		this.crearCliente("3-3333-3333", "Jack O'Neill", "jack@sg1.com");
-		this.crearProducto("Arroz", 20.0, "kg", 900.0);
-		this.crearProducto("Frijoles", 10.0, "kg", 1000.0);
-		this.crearProducto("Harina", 12.5, "kg", 1080.0);
-		this.crearOrden("1-1111-1111");
-		this.agregarLinea(1, 1, 1.0);
-		this.agregarLinea(1, 2, 1.0);
-		this.agregarLinea(1, 3, 1.0);
-		this.crearOrden("1-1111-1111");
-		this.agregarLinea(2, 1, 2.0);
-		this.agregarLinea(2, 2, 2.0);
-		this.agregarLinea(2, 3, 2.0);
-		this.ponerOrdenPendiente(2);
-	}
-	catch (Exception e) {
-		System.out.println(e.toString());
-	}
 	}
 	
 	public static Controladora getInstance() {
@@ -157,6 +143,12 @@ public class Controladora {
     public void borrarProducto(int codigo) throws Exception {
         if (!productos.containsKey(codigo))
             throw new Exception("El producto no existe.");
+        for (OrdenCompra orden : ordenesCompra.values()) {
+        		for (LineaOrden linea : orden.getLineasOrden()) {
+        			if (linea.obtenerProducto().getCodigo() == codigo)
+        				throw new Exception(" El producto está siendo usado en una orden de compra.");
+        		}
+        }
         productos.remove(codigo);
     }
     
@@ -187,14 +179,21 @@ public class Controladora {
     }
  
     public void borrarOrden(int numero) throws Exception {
-        // 
+        OrdenCompra orden = obtenerOrden(numero);
+        for (LineaOrden linea : orden.getLineasOrden()) {
+            Producto p = linea.obtenerProducto();
+            p.setExistencia(p.getExistencia() + linea.getCantidad());
+        }
         for (Cliente cliente : clientes.values())
             cliente.getOrdenes().remove(numero);
         ordenesCompra.remove(numero);
     }
  
     public void ponerOrdenPendiente(int numero) throws Exception {
-        obtenerOrden(numero).ordenPendiente();
+        OrdenCompra orden = obtenerOrden(numero);
+        if (!orden.getEstado().equalsIgnoreCase("INICIADA"))
+            throw new Exception("La orden debe estar en estado INICIADA.");
+        orden.ordenPendiente();
     }
  
     public void ponerOrdenTerminada(int numero) throws Exception {
@@ -208,17 +207,60 @@ public class Controladora {
     public void agregarLinea(int numero, int codigoProducto, double cantidad) throws Exception {
         OrdenCompra orden = obtenerOrden(numero);
         Producto producto = obtenerProducto(codigoProducto);
+        
+        
+            if (cantidad > producto.getExistencia())
+                throw new Exception("No hay suficientes existencias de " + producto.getNombre());
+            producto.setExistencia(producto.getExistencia() - cantidad);
+        
+        
         orden.agregarLinea(new LineaOrden(producto, cantidad));
     }
  
     public void actualizarLinea(int numero, int numeroLinea, int codigoProducto, double cantidad) throws Exception {
         OrdenCompra orden = obtenerOrden(numero);
-        Producto producto = obtenerProducto(codigoProducto);
-        orden.actualizarLinea(numeroLinea, new LineaOrden(producto, cantidad));
+        Producto productoNuevo = obtenerProducto(codigoProducto);
+        
+            // devuelvo existencias del producto
+            LineaOrden lineaAnterior = orden.getLineasOrden().get(numeroLinea - 1);
+            Producto productoAnterior = lineaAnterior.obtenerProducto();
+            productoAnterior.setExistencia(productoAnterior.getExistencia() + lineaAnterior.getCantidad());
+            
+            if (cantidad > productoNuevo.getExistencia())
+                throw new Exception("No hay suficientes existencias de " + productoNuevo.getNombre());
+            productoNuevo.setExistencia(productoNuevo.getExistencia() - cantidad);
+        
+        
+        orden.actualizarLinea(numeroLinea, new LineaOrden(productoNuevo, cantidad));
     }
  
     public void borrarLinea(int numero, int numeroLinea) throws Exception {
-        obtenerOrden(numero).borrarLinea(numeroLinea);
+        OrdenCompra orden = obtenerOrden(numero);
+        
+            // devuelvo existencias al borrar
+            LineaOrden linea = orden.getLineasOrden().get(numeroLinea - 1);
+            Producto producto = linea.obtenerProducto();
+            producto.setExistencia(producto.getExistencia() + linea.getCantidad());
+        
+        
+        orden.borrarLinea(numeroLinea);
+    }
+    
+    public static void guardarDatos() throws IOException {
+    		FileOutputStream file = new FileOutputStream("DatosTiendaWallRose.dat");
+    		ObjectOutputStream stream = new ObjectOutputStream(file);
+    		stream.writeObject(instance);
+    		stream.close();
+    		file.close();
+    }
+    
+    public static void cargarDatos() throws IOException, ClassNotFoundException {
+    		FileInputStream file = new FileInputStream("DatosTiendaWallRose.dat");
+    		ObjectInputStream stream = new ObjectInputStream(file);
+    		instance = (Controladora) stream.readObject();
+    		stream.close();
+    		file.close();
+    		
     }
 }
 

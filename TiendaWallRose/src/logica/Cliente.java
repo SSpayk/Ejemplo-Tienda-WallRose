@@ -1,15 +1,20 @@
 package logica;
 
+import java.io.Serializable;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-public class Cliente {
+public class Cliente implements Serializable {
 	private String id;
 	private String nombre;
 	private String email;
 	private Map<Integer, OrdenCompra> ordenes;
 	
-	public Cliente(String id, String nombre, String email) {
+	public Cliente(String id, String nombre, String email) throws Exception {
+		if (!esEmailValido(email))
+			throw new Exception("El email no valido.");
 		this.id = id;
 		this.nombre = nombre;
 		this.email = email;
@@ -36,7 +41,9 @@ public class Cliente {
 		return email;
 	}
 
-	public void setEmail(String email) {
+	public void setEmail(String email) throws Exception {
+		if (!esEmailValido(email))
+			throw new Exception("El email no valido.");
 		this.email = email;
 	}
 	
@@ -59,5 +66,10 @@ public class Cliente {
 		
 	}
 	
+	public static boolean esEmailValido(String email) {
+		Pattern p = Pattern.compile("^[a-zA-Z0-9_!#$%&’*+/=?`{|}~^.-]+@[a-zA-Z0-9.-]+$");
+		Matcher m = p.matcher(email);
+		return m.matches();
+	}
 
 }
